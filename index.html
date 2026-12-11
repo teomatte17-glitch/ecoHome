@@ -1708,7 +1708,29 @@
       const photoPrefix = imageDataUrl ? `Foto allegata (${photoTone || "ricevuta"}). ` : "Nessuna foto allegata (analisi da testo). ";
       const textPrefix = text ? `Hai scritto: "${text}". ` : "";
 
+      
       const summary = `${historyContext}${photoPrefix}${textPrefix}Problematica probabile: ${problem} Prodotti da valutare/comprare: ${products} Azione consigliata: ${action}`;
+      if (typeof analizzaPiantaEDomande === "function") {
+  const esitoV2 = analizzaPiantaEDomande({
+    text: text,
+    lower: lower,
+    category: category,
+    problem: problem,
+    products: products,
+    action: action,
+    hasPhoto: Boolean(imageDataUrl)
+  });
+  if (esitoV2) {
+    if (esitoV2.problem) problem = esitoV2.problem;
+    if (esitoV2.products) products = esitoV2.products;
+    if (esitoV2.action) action = esitoV2.action;
+    if (esitoV2.summary) {
+      summary = esitoV2.summary;
+    } else if (Array.isArray(esitoV2.domande) && esitoV2.domande.length > 0) {
+      summary = `${summary}\n\nDomande di approfondimento:\n- ${esitoV2.domande.join("\n- ")}`;
+    }
+  }
+}
       return { problem, products, action, summary };
     }
 
