@@ -1,0 +1,2030 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#059669" />
+  <title>EcoHome - Il tuo Ecosistema</title>
+  <style>
+    :root {
+      --bg-grad: linear-gradient(155deg, #ecfdf5 0%, #f0f9ff 52%, #fefce8 100%);
+      --card: rgba(255, 255, 255, 0.93);
+      --text: #102a24;
+      --muted: #52736b;
+      --primary: #10b981;
+      --primary-dark: #047857;
+      --primary-soft: #d1fae5;
+      --aqua: #0284c7;
+      --aqua-soft: #e0f2fe;
+      --coral: #f97316;
+      --coral-soft: #ffedd5;
+      --rose: #e11d48;
+      --rose-soft: #ffe4e6;
+      --border: #cde6dc;
+      --shadow: 0 12px 30px rgba(16, 65, 52, 0.09);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 100px;
+      overflow-x: hidden;
+    }
+
+    /* Schermata Login */
+    #loginScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--primary), var(--aqua));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.15rem;
+      box-shadow: 0 8px 18px rgba(16, 185, 129, 0.28);
+      flex-shrink: 0;
+    }
+
+    .login-card h1 { margin: 0; font-size: 1.45rem; font-weight: 800; }
+    .login-card p.sub { margin: 4px 0 0; color: var(--muted); font-size: 0.88rem; line-height: 1.4; }
+
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.94rem;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .remember-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
+      color: var(--text);
+      font-weight: 600;
+      margin-bottom: 18px;
+      cursor: pointer;
+    }
+    .remember-row input { width: 18px; height: 18px; accent-color: var(--primary-dark); }
+
+    .btn {
+      border: none;
+      border-radius: 15px;
+      padding: 12px 16px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(16, 185, 129, 0.25);
+    }
+    .btn-aqua {
+      background: linear-gradient(135deg, var(--aqua), #0369a1);
+      color: #fff;
+    }
+    .btn-coral {
+      background: linear-gradient(135deg, var(--coral), #ea580c);
+      color: #fff;
+    }
+    .btn-soft { background: var(--primary-soft); color: var(--primary-dark); }
+    .btn-ghost { background: #eef4f1; color: var(--text); }
+    .btn-block { width: 100%; }
+
+    /* Applicazione Principale */
+    #appShell { display: none; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hdr-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hdr-title { margin: 0; font-size: 1.12rem; font-weight: 800; }
+    .hdr-user { font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }
+
+    .hdr-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 11px;
+      padding: 7px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Pagina intera cartella con swipe da sinistra verso destra per tornare indietro */
+    #folderFullPage {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: var(--bg-grad);
+      overflow-y: auto;
+      padding-bottom: 48px;
+      transform: translateX(100%);
+      transition: transform 0.24s ease;
+      touch-action: pan-y;
+    }
+    #folderFullPage.open {
+      display: block;
+      transform: translateX(0);
+    }
+    #folderFullPage.dragging {
+      transition: none;
+    }
+
+    .swipe-hint-bar {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Striscia illustrazioni botaniche e acquatiche */
+    .visual-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .visual-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 8px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      text-align: center;
+    }
+    .visual-tile svg { width: 100%; height: 64px; display: block; }
+    .visual-tile span { font-size: 0.72rem; font-weight: 800; color: var(--text); }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 16px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .eco-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+    .eco-card:active { transform: scale(0.98); }
+
+    .card-photo {
+      height: 150px;
+      background: linear-gradient(135deg, var(--primary-soft), var(--aqua-soft));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .card-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(255,255,255,0.92);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .card-title { margin: 0; font-size: 1.04rem; font-weight: 800; }
+    .card-species { font-size: 0.84rem; color: var(--primary-dark); font-weight: 700; }
+    .card-meta { font-size: 0.78rem; color: var(--muted); }
+
+    .empty-state {
+      background: var(--card);
+      border: 2px dashed var(--border);
+      border-radius: 26px;
+      padding: 28px 20px;
+      text-align: center;
+      margin-top: 6px;
+    }
+    .empty-state h2 { margin: 0 0 8px; font-size: 1.18rem; }
+    .empty-state p { margin: 0 0 18px; color: var(--muted); font-size: 0.9rem; line-height: 1.45; }
+
+    /* Spazio Consulente AI (destra in basso) */
+    .ai-advisor-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .ai-banner {
+      background: linear-gradient(135deg, var(--primary-soft), var(--aqua-soft));
+      border: 1px solid #99f6e4;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+
+    .advice-output {
+      background: #f7fbf9;
+      border: 1.5px solid var(--primary);
+      border-radius: 18px;
+      padding: 14px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    /* Barra Inferiore + Tasto + */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 8px 16px 12px;
+      z-index: 30;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .nav-item.active { color: var(--primary-dark); }
+
+    .fab-plus {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      border: 4px solid #fff;
+      font-size: 30px;
+      font-weight: 400;
+      display: grid;
+      place-items: center;
+      margin-top: -26px;
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.38);
+      cursor: pointer;
+    }
+
+    /* Dialog Modali */
+    dialog.modal-box {
+      width: 100%;
+      max-width: 580px;
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 0;
+      box-shadow: 0 24px 60px rgba(16, 42, 36, 0.25);
+    }
+    dialog.modal-box::backdrop {
+      background: rgba(16, 42, 36, 0.55);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-head h3 { margin: 0; font-size: 1.1rem; font-weight: 800; }
+
+    .modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; max-height: 78vh; overflow-y: auto; }
+
+    .cam-frame {
+      background: #0b1915;
+      border-radius: 18px;
+      overflow: hidden;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .cam-frame video, .cam-frame img { width: 100%; max-height: 280px; object-fit: cover; display: block; }
+
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+    .chip-btn {
+      background: #fff;
+      border: 1.5px solid var(--primary);
+      color: var(--primary-dark);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip-btn.selected { background: var(--primary); color: #fff; }
+
+    .popup-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .popup-tile {
+      background: #f7fbf9;
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .popup-tile strong { font-size: 0.9rem; color: var(--text); }
+    .popup-tile span { font-size: 0.76rem; color: var(--muted); }
+
+    .log-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+    }
+    .log-card img { width: 100%; max-height: 170px; object-fit: cover; border-radius: 10px; margin-top: 8px; }
+
+    .plant-ai-box {
+      background: #f0fdf4;
+      border: 1.5px solid #10b981;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .fert-plan-box {
+      background: #f0f9ff;
+      border: 1.5px solid var(--aqua);
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .cal-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .cal-day-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .cal-day-btn.scheduled {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .cal-day-btn.done {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #fff;
+    }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #102a24;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      z-index: 999;
+      display: none;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toast" id="toastBox"></div>
+
+  <!-- Illustrazioni SVG riutilizzabili (pianta, pesciolino/nemino, acquario piantumato) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="artPlant">
+        <ellipse cx="45" cy="57" rx="18" ry="3.5" fill="#d1fae5" />
+        <path d="M31 41 L59 41 L55 56 Q45 58 35 56 Z" fill="#c26d3a" stroke="#9a4e22" stroke-width="1.5" />
+        <rect x="29" y="37" width="32" height="5.5" rx="2.5" fill="#e0854b" stroke="#9a4e22" stroke-width="1.5" />
+        <path d="M45 37 C44 25, 31 15, 16 19 C20 31, 32 35, 45 37 Z" fill="#10b981" stroke="#047857" stroke-width="1.2" />
+        <path d="M21 21 Q33 28 43 36" fill="none" stroke="#a7f3d0" stroke-width="1.3" stroke-linecap="round" />
+        <path d="M45 37 C47 23, 59 13, 74 18 C70 30, 58 35, 45 37 Z" fill="#059669" stroke="#065f46" stroke-width="1.2" />
+        <path d="M69 20 Q57 28 47 36" fill="none" stroke="#6ee7b7" stroke-width="1.3" stroke-linecap="round" />
+        <path d="M45 37 C44 21, 43 12, 45 5 C51 13, 51 24, 45 37 Z" fill="#34d399" stroke="#047857" stroke-width="1.2" />
+      </g>
+      <g id="artFish">
+        <rect x="9" y="8" width="72" height="48" rx="11" fill="url(#tankGrad)" stroke="#0284c7" stroke-width="2.5" />
+        <linearGradient id="tankGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#e0f2fe" />
+          <stop offset="100%" stop-color="#bae6fd" />
+        </linearGradient>
+        <path d="M11 46 Q28 41 45 46 T79 46 L79 54 L11 54 Z" fill="#e2e8f0" />
+        <path d="M19 46 C18 33, 24 26, 26 20 C29 28, 26 37, 25 46 Z" fill="#10b981" />
+        <path d="M29 46 C29 36, 33 31, 35 27 C37 33, 35 40, 34 46 Z" fill="#34d399" />
+        <path d="M63 46 C62 35, 67 30, 69 25 C71 31, 69 39, 68 46 Z" fill="#059669" />
+        <circle cx="58" cy="21" r="2.2" fill="#ffffff" stroke="#38bdf8" stroke-width="1" />
+        <circle cx="62" cy="15" r="1.5" fill="#ffffff" stroke="#38bdf8" stroke-width="0.9" />
+        <ellipse cx="45" cy="31" rx="10" ry="6.5" fill="#38bdf8" stroke="#0284c7" stroke-width="1.2" />
+        <path d="M35 31 L29 26 L29 36 Z" fill="#0ea5e9" />
+        <circle cx="49" cy="29.5" r="1.5" fill="#0f172a" />
+      </g>
+      <g id="artCorner">
+        <path d="M22 25 L54 16 L60 28 L28 37 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.6" />
+        <path d="M26 24 L42 12 L48 18" fill="none" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round" />
+        <path d="M58 21 L68 25" fill="none" stroke="#0284c7" stroke-width="2.4" stroke-linecap="round" />
+        <circle cx="71" cy="28" r="2.2" fill="#0ea5e9" />
+        <circle cx="67" cy="34" r="2" fill="#38bdf8" />
+        <circle cx="72" cy="40" r="2.2" fill="#0284c7" />
+        <path d="M24 53 Q36 47 48 53 T72 53" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" />
+      </g>
+    </defs>
+  </svg>
+
+  <!-- 1. SCHERMATA LOGIN -->
+  <section id="loginScreen">
+    <div class="login-card">
+      <div class="brand-row">
+        <div class="brand-icon">EH</div>
+        <div>
+          <h1>EcoHome</h1>
+          <p class="sub">Accedi al tuo spazio personale per piante, terrari, acquari e animali.</p>
+        </div>
+      </div>
+
+      <form onsubmit="handleLogin(event)">
+        <div class="field">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" required placeholder="nome@esempio.it" />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" required placeholder="Inserisci password" />
+        </div>
+        <label class="remember-row">
+          <input type="checkbox" id="rememberDevice" checked />
+          <span>Ricordami su questo dispositivo</span>
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Entra in EcoHome</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 2. APP PRINCIPALE (RIGOROSAMENTE VUOTA ALL'INIZIO) -->
+  <div id="appShell">
+    <header>
+      <div class="hdr-left">
+        <div class="brand-icon" style="width:36px;height:36px;border-radius:12px;font-size:0.95rem;">EH</div>
+        <div>
+          <h2 class="hdr-title">EcoHome</h2>
+          <div class="hdr-user" id="activeUserLabel"></div>
+        </div>
+      </div>
+      <div class="hdr-actions">
+        <button class="mini-btn" onclick="openIntroDialog()">Intro</button>
+        <button class="mini-btn" onclick="exportBackup()">Backup</button>
+        <button class="mini-btn" onclick="logoutUser()">Esci</button>
+      </div>
+    </header>
+
+    <main class="container" id="homeView">
+      <div class="visual-strip">
+        <div class="visual-tile">
+          <svg viewBox="0 0 90 64"><use href="#artPlant"></use></svg>
+          <span>Piante</span>
+        </div>
+        <div class="visual-tile">
+          <svg viewBox="0 0 90 64"><use href="#artFish"></use></svg>
+          <span>Acquario</span>
+        </div>
+        <div class="visual-tile">
+          <svg viewBox="0 0 90 64"><use href="#artCorner"></use></svg>
+          <span>Irrigazione</span>
+        </div>
+      </div>
+
+      <div class="tabs" id="categoryTabs">
+        <button class="tab active" onclick="setCategory('ALL', this)">Tutti</button>
+        <button class="tab" onclick="setCategory('Pianta', this)">Piante</button>
+        <button class="tab" onclick="setCategory('Terrario', this)">Terrari</button>
+        <button class="tab" onclick="setCategory('Acquario Marino', this)">Acquario Marino</button>
+        <button class="tab" onclick="setCategory('Acquario Dolce', this)">Acquario Dolce</button>
+        <button class="tab" onclick="setCategory('Animale', this)">Animali</button>
+      </div>
+      <div id="cardsArea"></div>
+    </main>
+
+    <!-- SPAZIO CONSULENTE AI (A DESTRA IN BASSO, AL POSTO DI GUIDA) -->
+    <section class="container" id="advisorView" style="display:none;">
+      <div class="ai-advisor-card">
+        <div>
+          <h2 style="margin:0;font-size:1.18rem;font-weight:800;">Consulente AI Spazio & Acquario</h2>
+          <p style="margin:4px 0 0;color:var(--muted);font-size:0.86rem;">
+            Inoltra la foto dell'angolo o della vasca, inserisci i parametri necessari e ricevi consigli su piante, nuove specie di pesci e nuovi coralli.
+          </p>
+        </div>
+
+        <div class="field" style="margin-bottom:0;">
+          <label for="advisorMode">Cosa vuoi valutare?</label>
+          <select id="advisorMode" onchange="toggleAdvisorInputs()">
+            <option value="corner">Angolo della casa & tempo disponibile (Piante)</option>
+            <option value="aquarium">Acquario completo (Età mesi, litri, quantità, tempo, rocce kg → Piante, Pesci e Coralli)</option>
+          </select>
+        </div>
+
+        <div class="cam-frame" style="min-height:175px;">
+          <video id="advVideo" autoplay playsinline muted></video>
+          <img id="advPreview" style="display:none;" alt="Foto angolo o vasca" />
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" style="flex:1" onclick="snapAdvisorPhoto()">Scatta Foto Spazio</button>
+          <button type="button" class="btn btn-ghost" onclick="document.getElementById('advFileInput').click()">Inoltra Foto</button>
+          <input type="file" id="advFileInput" accept="image/*" style="display:none" onchange="onAdvisorFileSelected(event)" />
+        </div>
+
+        <div id="cornerInputs">
+          <div class="field">
+            <label for="advTime">Tempo che hai per le cure</label>
+            <select id="advTime">
+              <option value="poco">Poco tempo (annaffio solo quando serve)</option>
+              <option value="medio">Tempo regolare (1-2 volte a settimana)</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="advCornerDesc">Descrivi l'angolo della casa e la luce</label>
+            <input type="text" id="advCornerDesc" placeholder="Es. Angolo vicino finestra est, poca luce diretta..." />
+          </div>
+        </div>
+
+        <div id="aquariumInputs" style="display:none;">
+          <div class="grid-2">
+            <div class="field">
+              <label for="advTankMonths">Età dell'acquario (mesi)</label>
+              <input type="number" id="advTankMonths" min="0" max="240" value="4" placeholder="Es. 4" />
+            </div>
+            <div class="field">
+              <label for="advTankLiters">Litri dell'acquario (L)</label>
+              <input type="number" id="advTankLiters" min="5" max="10000" value="180" placeholder="Es. 180" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="advTankQty">Quantità acquari / vasche</label>
+              <input type="number" id="advTankQty" min="1" max="50" value="1" placeholder="Es. 1" />
+            </div>
+            <div class="field">
+              <label for="advTankRocksKg">Quantità rocce (kg)</label>
+              <input type="number" id="advTankRocksKg" min="0" max="2000" step="0.5" value="18" placeholder="Es. 18" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="advTankCareTime">Tempo disponibile per gestione / manutenzione</label>
+            <select id="advTankCareTime">
+              <option value="poco">Poco tempo (manutenzione rapida ogni 1-2 settimane)</option>
+              <option value="medio">Tempo regolare (3-4 ore a settimana tra test, cambi e potature)</option>
+              <option value="molto">Molto tempo / passione (gestione quotidiana accurata)</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="advTankDesc">Note sull'acquario (dolce o marino, luce, schiumatoio/filtro, valori)</label>
+            <input type="text" id="advTankDesc" placeholder="Es. Marino reef o dolce piantumato, luce LED, movimento..." />
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:0;">
+          <label for="advPrompt">Cosa vuoi chiedermi?</label>
+          <textarea id="advPrompt" rows="2" placeholder="Es. Che piante, nuove specie di pesci e coralli posso inserire ora?"></textarea>
+        </div>
+
+        <button type="button" class="btn btn-aqua btn-block" onclick="generateSpaceAdvice()">Chiedi Consiglio all'AI</button>
+        <div class="advice-output" id="advisorResult" style="display:none;"></div>
+      </div>
+    </section>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" id="navHome" onclick="switchTab('home')">
+        <span>Cartelle</span>
+      </button>
+      <button class="fab-plus" onclick="openNewCardFlow()" title="Nuova scheda con foto">+</button>
+      <button class="nav-item" id="navAdvisor" onclick="switchTab('advisor')">
+        <span>Consulente AI</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- PAGINA INTERA CARTELLA (SWIPE DA SINISTRA VERSO DESTRA PER TORNARE ALLA SCHERMATA PRINCIPALE) -->
+  <section id="folderFullPage" aria-label="Dettaglio Cartella">
+    <div class="swipe-hint-bar">
+      <button class="mini-btn" onclick="closeFolderFullPage()">← Indietro</button>
+      <span>Scorri da sinistra verso destra per tornare alla schermata principale</span>
+    </div>
+    <div class="container">
+      <h2 id="folderFullTitle" style="margin:0 0 12px;font-size:1.2rem;font-weight:800;">Cartella</h2>
+      <div id="folderFullBody" style="display:flex;flex-direction:column;gap:14px;"></div>
+    </div>
+  </section>
+
+  <!-- MODALE INTRODUZIONE BREVE -->
+  <dialog class="modal-box" id="introDialog">
+    <div class="modal-head">
+      <h3>Benvenuto in EcoHome</h3>
+      <button class="mini-btn" onclick="closeIntroDialog()">Chiudi</button>
+    </div>
+    <div class="modal-body">
+      <div class="log-card"><strong>1. Spazio vuoto all'avvio</strong><br>Dopo il login entri nel tuo spazio vuoto, pronto da costruire con le tue schede.</div>
+      <div class="log-card"><strong>2. Prima la foto con il tasto +</strong><br>Scatti la foto (o carichi un'immagine), l'app propone la specie e poi inserisci tu tempo, luce/posizione e gestione.</div>
+      <div class="log-card"><strong>3. Pagina cartella a schermo intero & AI</strong><br>Aprire una cartella apre una pagina intera (torna scorrendo da sinistra verso destra), con irrigazione/acqua, concime/test, diario e analisi problematiche con foto e prodotti.</div>
+      <button class="btn btn-primary btn-block" onclick="closeIntroDialog()">Inizia dal tuo spazio vuoto</button>
+    </div>
+  </dialog>
+
+  <!-- MODALE NUOVA SCHEDA: STEP 1 FOTO -> STEP 2 RICONOSCIMENTO & INFO UTENTE -->
+  <dialog class="modal-box" id="newCardDialog">
+    <div class="modal-head">
+      <h3 id="newCardTitle">Nuova Scheda — Passo 1: Foto</h3>
+      <button class="mini-btn" onclick="closeNewCardFlow()">Annulla</button>
+    </div>
+    <div class="modal-body">
+      <div id="stepPhoto">
+        <div class="cam-frame">
+          <video id="stepVideo" autoplay playsinline muted></video>
+          <img id="stepPreview" style="display:none;" alt="Foto acquisita" />
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button type="button" class="btn btn-primary" style="flex:1" onclick="snapStepPhoto()">Scatta Foto</button>
+          <button type="button" class="btn btn-ghost" onclick="document.getElementById('stepFileInput').click()">Scegli Foto</button>
+          <input type="file" id="stepFileInput" accept="image/*" style="display:none" onchange="onStepFileSelected(event)" />
+        </div>
+        <button type="button" class="btn btn-soft btn-block" style="margin-top:8px;" onclick="proceedToDetailsStep()">Avanti a Specie & Informazioni</button>
+      </div>
+
+      <div id="stepDetails" style="display:none;">
+        <div class="ai-banner">
+          <strong>Riconoscimento automatico specie</strong>
+          <div style="color:var(--muted);margin-top:2px;">Conferma o modifica la specie suggerita dopo la foto:</div>
+          <div class="field" style="margin-top:8px;margin-bottom:8px;">
+            <label for="cardCategory">Categoria</label>
+            <select id="cardCategory" onchange="refreshSpeciesChips()">
+              <option value="Pianta">Pianta</option>
+              <option value="Terrario">Terrario</option>
+              <option value="Acquario Marino">Acquario Marino</option>
+              <option value="Acquario Dolce">Acquario Dolce</option>
+              <option value="Animale">Animale</option>
+            </select>
+          </div>
+          <div class="chips-wrap" id="speciesChips"></div>
+          <div class="field" style="margin-top:10px;margin-bottom:0;">
+            <label for="cardSpecies">Specie identificata</label>
+            <input type="text" id="cardSpecies" required placeholder="Es. Monstera deliciosa" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="cardName">Nome della cartella</label>
+          <input type="text" id="cardName" required placeholder="Es. Monstera Salotto / Reef 120L" />
+        </div>
+        <div class="field">
+          <label for="cardOwnedSince">Da quanto tempo ce l'hai?</label>
+          <input type="text" id="cardOwnedSince" placeholder="Es. Da 6 mesi" />
+        </div>
+        <div class="field">
+          <label for="cardExposure">Luce / Posizione / Litraggio</label>
+          <input type="text" id="cardExposure" placeholder="Es. Finestra est, luce indiretta / 120 Litri" />
+        </div>
+        <div class="field">
+          <label for="cardCurrentCare">Come la stai gestendo finora?</label>
+          <textarea id="cardCurrentCare" rows="2" placeholder="Es. Bagno quando il terriccio e asciutto, cambio acqua 15% ogni 14 gg..."></textarea>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-block" onclick="createCardAndOpenPopup()">Crea Cartella e Apri Pagina</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODALE POP-UP SPECIFICO (CURE / TEST / AI PROBLEMATICHE CON FOTO) -->
+  <dialog class="modal-box" id="actionPopupDialog">
+    <div class="modal-head">
+      <h3 id="actionPopupTitle">Dettaglio</h3>
+      <button class="mini-btn" onclick="closeActionPopup()">Chiudi</button>
+    </div>
+    <div class="modal-body" id="actionPopupBody"></div>
+  </dialog>
+
+  <script>
+    const SESSION_KEY = "ecohome_session_v3";
+    const DATA_PREFIX = "ecohome_cards_v3_";
+
+    const SPECIES_CATALOG = {
+      "Pianta": [
+        { name: "Monstera deliciosa", water: "Ogni 7-9 giorni quando i primi 3 cm di terriccio sono asciutti.", fert: "Concime piante verdi ogni 20 giorni in primavera/estate.", tip: "Pulisci le foglie con un panno umido e sostieni i fusti con tutore." },
+        { name: "Epipremnum aureum (Pothos)", water: "Ogni 6-8 giorni lasciando asciugare leggermente lo strato superiore.", fert: "Concime liquido bilanciato ogni 3 settimane da marzo a settembre.", tip: "Tollera bene anche posizioni meno luminose e si propaga facilmente per talea." },
+        { name: "Ficus lyrata", water: "Ogni 7-10 giorni evitando ristagni nel sottovaso.", fert: "Ogni 20-25 giorni durante la crescita attiva.", tip: "Evita correnti d'aria fredda e ruota il vaso periodicamente." },
+        { name: "Phalaenopsis (Orchidea)", water: "Bagna per immersione 10 minuti quando le radici diventano grigio-argento.", fert: "Concime specifico orchidee diluito a meta dose ogni 2 bagnature.", tip: "Usa substrato di corteccia drenante e vaso trasparente." }
+      ],
+      "Terrario": [
+        { name: "Terrario Tropicale Chiuso", water: "Nebulizza con acqua demineralizzata se la condensa cala troppo.", fert: "Nutrimento minimo o quasi nullo per mantenere l'equilibrio.", tip: "Arieggia brevemente se i vetri restano costantemente gocciolanti." },
+        { name: "Terrario Arido / Succulente", water: "Poche gocce mirate alle radici solo a substrato completamente asciutto.", fert: "Concime per succulente una volta al mese in primavera/estate.", tip: "Garantisci forte drenaggio sul fondo e molta luce." }
+      ],
+      "Acquario Marino": [
+        { name: "Reef Misto (LPS / Soft Corals)", water: "Cambio 10-15% ogni 14 giorni con acqua RO + sale marino (1.025).", fert: "Monitora KH (8-9 dKH), Calcio (~420 ppm), Magnesio (~1300 ppm), NO3 e PO4.", tip: "Rabbocca l'acqua evaporata ogni giorno solo con acqua d'osmosi." },
+        { name: "Nano Reef Marino", water: "Cambio 15% ogni 7-10 giorni con controllo densita e temperatura.", fert: "Test regolari NO3 (<10 ppm) e PO4 (<0.08 ppm) e integrazione leggera.", tip: "Nelle vasche piccole la stabilita dei valori e fondamentale." }
+      ],
+      "Acquario Dolce": [
+        { name: "Acquario Dolce Piantumato", water: "Cambio parziale 20% ogni 10-14 giorni con biocondizionatore.", fert: "Fertilizzante liquido bilanciato e controllo CO2/luce.", tip: "Sciacqua le spugne filtranti nell'acqua della vasca, mai sotto il rubinetto." },
+        { name: "Comunita Tropicale", water: "Cambio 20% ogni 14 giorni verificando temperatura, pH e nitriti/nitrati.", fert: "Alimentazione varia e leggera, senza eccessi di mangime.", tip: "Mantieni ossigenazione e flusso regolari." }
+      ],
+      "Animale": [
+        { name: "Rettile Terricolo", water: "Acqua fresca sempre disponibile + nebulizzazione se richiesta dalla muta.", fert: "Integrazione calcio/vitamine secondo scheda della specie.", tip: "Controlla sempre gradiente termico tra zona calda e zona fredda." },
+        { name: "Piccolo Animale Domestico", water: "Acqua pulita rinnovata ogni giorno.", fert: "Dieta specifica bilanciata e fieno/alimenti freschi adeguati.", tip: "Mantieni l'area asciutta, pulita e lontana da spifferi." }
+      ]
+    };
+
+    let currentUser = null;
+    let cards = [];
+    let activeFilter = "ALL";
+    let tempPhoto = null;
+    let popupPhoto = null;
+    let advisorPhoto = null;
+    let activeCardId = null;
+    let streamRef = null;
+    let popupStreamRef = null;
+    let advisorStreamRef = null;
+    let swipeStartX = null;
+    let swipeStartY = null;
+    let swipeCurrentX = 0;
+    let isSwipingFolder = false;
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.style.display = "block";
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { box.style.display = "none"; }, 2600);
+    }
+
+    function getUserStorageKey(email) {
+      return DATA_PREFIX + encodeURIComponent(email.toLowerCase().trim());
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim();
+      const remember = document.getElementById("rememberDevice").checked;
+      if (!email) return;
+
+      const sessionObj = { email, loggedAt: Date.now() };
+      if (remember) {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(sessionObj));
+        sessionStorage.removeItem(SESSION_KEY);
+      } else {
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionObj));
+        localStorage.removeItem(SESSION_KEY);
+      }
+
+      enterApp(email, true);
+    }
+
+    function restoreSessionIfRemembered() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.email) {
+          enterApp(parsed.email, false);
+        }
+      } catch (_) {}
+    }
+
+    function enterApp(email, showIntroOnFirstVisit) {
+      currentUser = email;
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("appShell").style.display = "block";
+      document.getElementById("activeUserLabel").textContent = email;
+
+      loadUserCards();
+      renderCards();
+
+      const introSeenKey = "ecohome_intro_seen_" + encodeURIComponent(email.toLowerCase());
+      if (showIntroOnFirstVisit && !localStorage.getItem(introSeenKey)) {
+        openIntroDialog();
+      }
+    }
+
+    function logoutUser() {
+      stopAllStreams();
+      closeFolderFullPage();
+      localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
+      currentUser = null;
+      document.getElementById("appShell").style.display = "none";
+      document.getElementById("loginScreen").style.display = "flex";
+    }
+
+    function openIntroDialog() {
+      document.getElementById("introDialog").showModal();
+    }
+
+    function closeIntroDialog() {
+      if (currentUser) {
+        localStorage.setItem("ecohome_intro_seen_" + encodeURIComponent(currentUser.toLowerCase()), "1");
+      }
+      closeDialog("introDialog");
+    }
+
+    function loadUserCards() {
+      cards = [];
+      if (!currentUser) return;
+      try {
+        const raw = localStorage.getItem(getUserStorageKey(currentUser));
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) cards = parsed;
+        }
+      } catch (_) {
+        cards = [];
+      }
+    }
+
+    function saveUserCards() {
+      if (!currentUser) return;
+      try {
+        localStorage.setItem(getUserStorageKey(currentUser), JSON.stringify(cards));
+      } catch (_) {
+        showToast("Spazio locale pieno: esporta un backup.");
+      }
+    }
+
+    async function switchTab(tab) {
+      stopAllStreams();
+      closeFolderFullPage();
+      const isAdvisor = tab === "advisor";
+      document.getElementById("homeView").style.display = isAdvisor ? "none" : "block";
+      document.getElementById("advisorView").style.display = isAdvisor ? "block" : "none";
+      document.getElementById("navHome").classList.toggle("active", !isAdvisor);
+      document.getElementById("navAdvisor").classList.toggle("active", isAdvisor);
+
+      if (isAdvisor) {
+        advisorPhoto = null;
+        document.getElementById("advPreview").style.display = "none";
+        document.getElementById("advVideo").style.display = "block";
+        await startCamera("advVideo", "advisor");
+      }
+    }
+
+    function toggleAdvisorInputs() {
+      const mode = document.getElementById("advisorMode").value;
+      document.getElementById("cornerInputs").style.display = mode === "corner" ? "block" : "none";
+      document.getElementById("aquariumInputs").style.display = mode === "aquarium" ? "block" : "none";
+    }
+
+    async function snapAdvisorPhoto() {
+      const video = document.getElementById("advVideo");
+      const shot = captureFromVideo(video);
+      if (!shot) {
+        showToast("Fotocamera non attiva: puoi usare 'Inoltra Foto'.");
+        return;
+      }
+      advisorPhoto = shot;
+      stopAllStreams();
+      video.style.display = "none";
+      const prev = document.getElementById("advPreview");
+      prev.src = shot;
+      prev.style.display = "block";
+      showToast("Foto dell'angolo/vasca acquisita.");
+    }
+
+    function onAdvisorFileSelected(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        advisorPhoto = ev.target.result;
+        stopAllStreams();
+        document.getElementById("advVideo").style.display = "none";
+        const prev = document.getElementById("advPreview");
+        prev.src = advisorPhoto;
+        prev.style.display = "block";
+        showToast("Foto inoltrata al consulente.");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function generateSpaceAdvice() {
+      const mode = document.getElementById("advisorMode").value;
+      const userAsk = document.getElementById("advPrompt").value.trim();
+      const box = document.getElementById("advisorResult");
+      const photoBadge = advisorPhoto ? "Foto allegata analizzata" : "Analisi basata sui dati inseriti";
+
+      let html = `<div style="font-size:0.78rem;color:var(--muted);font-weight:700;margin-bottom:6px;">${photoBadge}</div>`;
+
+      if (mode === "corner") {
+        const timeAvail = document.getElementById("advTime").value;
+        const cornerDesc = document.getElementById("advCornerDesc").value.trim();
+        const isLowLight = cornerDesc.toLowerCase().includes("poca") || cornerDesc.toLowerCase().includes("ombra");
+
+        if (timeAvail === "poco") {
+          html += `
+            <strong>Piante consigliate per poco tempo e angoli pratici:</strong><br/>
+            1. <strong>Zamioculcas zamiifolia</strong> o <strong>Sansevieria</strong>: tollerano bene attese tra un'annaffiatura e l'altra e si adattano anche a luce non intensa.<br/>
+            2. <strong>Epipremnum aureum (Pothos)</strong>: cresce bene anche in posizioni leggermente piu interne rispetto alla finestra e ti avvisa quando ha bisogno d'acqua.
+          `;
+        } else {
+          html += `
+            <strong>Piante consigliate per cura regolare:</strong><br/>
+            1. <strong>${isLowLight ? "Calathea / Maranta" : "Monstera deliciosa"}</strong>: ideale per valorizzare l'angolo${cornerDesc ? " (" + escapeHtml(cornerDesc) + ")" : ""} con bagnature regolari e umidita controllata.<br/>
+            2. <strong>Ficus elastica</strong>: fogliame scenografico con pulizia periodica delle foglie.
+          `;
+        }
+      } else {
+        const months = Math.max(0, Number(document.getElementById("advTankMonths").value || 0));
+        const liters = Math.max(5, Number(document.getElementById("advTankLiters").value || 100));
+        const tankQty = Math.max(1, Number(document.getElementById("advTankQty").value || 1));
+        const rocksKg = Math.max(0, Number(document.getElementById("advTankRocksKg").value || 0));
+        const careTime = document.getElementById("advTankCareTime").value;
+        const tankDesc = document.getElementById("advTankDesc").value.trim();
+        const isMarine = tankDesc.toLowerCase().includes("marin") || tankDesc.toLowerCase().includes("reef") || tankDesc.toLowerCase().includes("sal") || userAsk.toLowerCase().includes("corall");
+
+        const suggestedRocksKg = Math.max(1, Math.round((liters * 0.12) * 2) / 2);
+
+        let plantsList = "";
+        let fishList = "";
+        let coralsList = "";
+
+        if (isMarine) {
+          if (months < 3) {
+            plantsList = "<strong>Alghe superiori / macroalghe da refugium o vasca:</strong> <em>Chaetomorpha linum</em> o <em>Caulerpa prolifera</em> per assorbire nutrienti in avvio.";
+            fishList = "<strong>Nuove specie di pesci (avvio graduale):</strong> <em>Amphiprion ocellaris</em> (pagliaccio) o <em>Chrysiptera parasema</em> (chromis/damigella resistente) solo a ciclo dell'azoto avviato.";
+            coralsList = "<strong>Nuovi coralli consigliati ora:</strong> Parti con coralli molli resistenti come <em>Zoanthus</em>, <em>Pachyclavularia violacea</em> (Green Star Polyps) o <em>Discosoma</em>.";
+          } else if (months < 7) {
+            plantsList = "<strong>Macroalghe decorative:</strong> <em>Halimeda opuntia</em> o <em>Gracilaria</em> se hai gestione mirata di calcio, KH e nutrienti.";
+            fishList = "<strong>Nuove specie di pesci consigliate:</strong> <em>Gobiodon okinawae</em> (gobide giallo), <em>Pseudanthias</em> (in vasche capienti) o <em>Labroides dimidiatus</em> solo su vasche ben avviate; per vasche ≥ 180-200 L valuta chirurghi piccoli come <em>Zebrasoma flavescens</em> / <em>Ctenochaetus</em>.";
+            coralsList = "<strong>Nuovi coralli consigliati:</strong> Coralli LPS come <em>Caulastrea</em>, <em>Euphyllia</em> (con flusso moderato e valori stabili) o <em>Favia</em>.";
+          } else {
+            plantsList = "<strong>Macroalghe & biodiversità:</strong> <em>Chaetomorpha</em> per controllo nutrienti e <em>Halimeda</em> con adeguato apporto di calcio e KH.";
+            fishList = "<strong>Nuove specie di pesci consigliate:</strong> <em>Synchiropus splendidus</em> (mandarino, solo con microfauna abbondante e vasca matura), <em>Gramma loreto</em> o specie adatte al litraggio di <strong>" + liters + " L</strong>.";
+            coralsList = "<strong>Nuovi coralli consigliati:</strong> Oltre a LPS e molli, su vasca matura e stabile puoi valutare SPS tolleranti come <em>Montipora digitata</em> o <em>Seriatopora hystrix</em>.";
+          }
+        } else {
+          if (months <= 2) {
+            plantsList = "<strong>Piante consigliate (vasca giovane 1-2 mesi):</strong> <em>Hygrophila polysperma</em>, <em>Egeria densa</em> e <em>Vallisneria spiralis</em> a crescita rapida per stabilizzare il sistema.";
+            fishList = "<strong>Nuove specie di pesci consigliate:</strong> Inserisci con calma piccoli pesci robusti come <em>Paracheirodon innesi</em> (neon) o <em>Trigonostigma heteromorpha</em> (rasbora) dopo aver verificato nitriti (NO2) a zero.";
+            coralsList = "<strong>Coralli:</strong> I coralli sono organismi marini; in acquario dolce non si inseriscono coralli, ma puoi valorizzare il layout con piante epifite e legni/rocce.";
+          } else if (months <= 6) {
+            plantsList = "<strong>Piante consigliate (vasca in assestamento 3-6 mesi):</strong> <em>Anubias barteri</em>, <em>Microsorum pteropus</em> (Felce di Giava) e <em>Cryptocoryne wendtii</em>.";
+            fishList = "<strong>Nuove specie di pesci consigliate:</strong> <em>Poecilia reticulata</em> (guppy), <em>Puntius teta</em> / barbi compatibili, corydoras di fondo (<em>Corydoras aeneus</em>) o un pesce principale tranquillo in base ai <strong>" + liters + " L</strong>.";
+            coralsList = "<strong>Coralli:</strong> Non applicabili in acqua dolce; se desideri coralli occorre un acquario marino dedicato.";
+          } else {
+            plantsList = "<strong>Piante consigliate (vasca matura >6 mesi):</strong> <em>Bucephalandra</em>, <em>Alternanthera reineckii</em>, <em>Rotala rotundifolia</em> o muschi come <em>Taxiphyllum barbieri</em>.";
+            fishList = "<strong>Nuove specie di pesci consigliate:</strong> Specie più selettive o di branco maturo adeguate a <strong>" + liters + " L</strong> e alla durezza/temperatura dell'acqua.";
+            coralsList = "<strong>Coralli:</strong> Non applicabili in acqua dolce; per i coralli serve una vasca marina.";
+          }
+        }
+
+        html += `
+          <div style="margin-bottom:8px;">
+            <strong>Riepilogo parametri:</strong> Età <strong>${months} mesi</strong> · Litraggio <strong>${liters} L</strong> · Quantità vasche <strong>${tankQty}</strong> · Rocce <strong>${rocksKg} kg</strong> (stima orientativa: ~${suggestedRocksKg} kg) · Tempo cure: <strong>${escapeHtml(careTime)}</strong>${tankDesc ? " · Note: " + escapeHtml(tankDesc) : ""}.
+          </div>
+          <div style="margin-bottom:8px;">${plantsList}</div>
+          <div style="margin-bottom:8px;">${fishList}</div>
+          <div>${coralsList}</div>
+        `;
+      }
+
+      if (userAsk) {
+        html += `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);"><strong>Risposta alla tua domanda:</strong> "${escapeHtml(userAsk)}" — verifica sempre compatibilità di specie, litraggio, filtrazione e stabilità dei valori prima di introdurre nuovi esemplari.</div>`;
+      }
+
+      box.innerHTML = html;
+      box.style.display = "block";
+    }
+
+    function setCategory(cat, btn) {
+      activeFilter = cat;
+      document.querySelectorAll("#categoryTabs .tab").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderCards();
+    }
+
+    function renderCards() {
+      const area = document.getElementById("cardsArea");
+      const list = activeFilter === "ALL" ? cards : cards.filter(c => c.category === activeFilter);
+
+      if (!list.length) {
+        area.innerHTML = `
+          <div class="empty-state">
+            <h2>Spazio vuoto, pronto per la tua prima scheda</h2>
+            <p>Qui non ci sono schede precompilate. Premi <strong>+</strong> in basso per scattare la foto, riconoscere la specie e creare la tua cartella.</p>
+            <button class="btn btn-primary" onclick="openNewCardFlow()">+ Scatta Foto e Crea Scheda</button>
+          </div>
+        `;
+        return;
+      }
+
+      area.innerHTML = `<div class="cards-grid">${list.map(card => `
+        <article class="eco-card" onclick="openFolderFullPage('${card.id}')">
+          <div class="card-photo">
+            <span class="card-badge">${escapeHtml(card.category)}</span>
+            ${card.photo
+              ? `<img src="${card.photo}" alt="${escapeHtml(card.name)}" />`
+              : getDefaultArtworkSvg(card.category)
+            }
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">${escapeHtml(card.name)}</h3>
+            <div class="card-species">${escapeHtml(card.species)}</div>
+            <div class="card-meta">Con te da: ${escapeHtml(card.ownedSince || "Non indicato")}</div>
+            <div class="card-meta">${escapeHtml(card.exposure || "Posizione da definire")}</div>
+          </div>
+        </article>
+      `).join("")}</div>`;
+    }
+
+    function getDefaultArtworkSvg(category) {
+      if (category.includes("Acquario")) {
+        return `<svg viewBox="0 0 90 64" style="width:120px;height:86px;"><use href="#artFish"></use></svg>`;
+      }
+      return `<svg viewBox="0 0 90 64" style="width:110px;height:80px;"><use href="#artPlant"></use></svg>`;
+    }
+
+    /* Flusso + : Prima Foto, poi Riconoscimento Specie + Dati Utente */
+    async function openNewCardFlow() {
+      tempPhoto = null;
+      document.getElementById("newCardTitle").textContent = "Nuova Scheda — Passo 1: Foto";
+      document.getElementById("stepPhoto").style.display = "block";
+      document.getElementById("stepDetails").style.display = "none";
+      document.getElementById("stepPreview").style.display = "none";
+      document.getElementById("stepVideo").style.display = "block";
+      document.getElementById("newCardDialog").showModal();
+      await startCamera("stepVideo", "main");
+    }
+
+    function closeNewCardFlow() {
+      stopAllStreams();
+      closeDialog("newCardDialog");
+    }
+
+    async function startCamera(videoId, role) {
+      stopAllStreams();
+      const video = document.getElementById(videoId);
+      if (!video || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment" },
+          audio: false
+        });
+        if (role === "main") streamRef = stream;
+        else if (role === "popup") popupStreamRef = stream;
+        else if (role === "advisor") advisorStreamRef = stream;
+        video.srcObject = stream;
+      } catch (_) {}
+    }
+
+    function stopAllStreams() {
+      if (streamRef) { streamRef.getTracks().forEach(t => t.stop()); streamRef = null; }
+      if (popupStreamRef) { popupStreamRef.getTracks().forEach(t => t.stop()); popupStreamRef = null; }
+      if (advisorStreamRef) { advisorStreamRef.getTracks().forEach(t => t.stop()); advisorStreamRef = null; }
+    }
+
+    function captureFromVideo(video) {
+      if (!video || !video.videoWidth) return null;
+      const canvas = document.createElement("canvas");
+      const maxW = 640;
+      const scale = Math.min(1, maxW / video.videoWidth);
+      canvas.width = Math.round(video.videoWidth * scale);
+      canvas.height = Math.round(video.videoHeight * scale);
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", 0.72);
+    }
+
+    function snapStepPhoto() {
+      const video = document.getElementById("stepVideo");
+      const shot = captureFromVideo(video);
+      if (!shot) {
+        showToast("Fotocamera non pronta: puoi usare 'Scegli Foto' o 'Avanti'.");
+        return;
+      }
+      tempPhoto = shot;
+      stopAllStreams();
+      video.style.display = "none";
+      const prev = document.getElementById("stepPreview");
+      prev.src = shot;
+      prev.style.display = "block";
+      showToast("Foto scattata.");
+    }
+
+    function onStepFileSelected(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        tempPhoto = ev.target.result;
+        stopAllStreams();
+        document.getElementById("stepVideo").style.display = "none";
+        const prev = document.getElementById("stepPreview");
+        prev.src = tempPhoto;
+        prev.style.display = "block";
+        showToast("Foto caricata.");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function proceedToDetailsStep() {
+      stopAllStreams();
+      document.getElementById("newCardTitle").textContent = "Nuova Scheda — Passo 2: Specie & Info";
+      document.getElementById("stepPhoto").style.display = "none";
+      document.getElementById("stepDetails").style.display = "block";
+
+      const presetCat = activeFilter !== "ALL" ? activeFilter : "Pianta";
+      document.getElementById("cardCategory").value = presetCat;
+      document.getElementById("cardSpecies").value = "";
+      document.getElementById("cardName").value = "";
+      document.getElementById("cardOwnedSince").value = "";
+      document.getElementById("cardExposure").value = "";
+      document.getElementById("cardCurrentCare").value = "";
+      refreshSpeciesChips();
+    }
+
+    function refreshSpeciesChips() {
+      const cat = document.getElementById("cardCategory").value;
+      const list = SPECIES_CATALOG[cat] || [];
+      const wrap = document.getElementById("speciesChips");
+      wrap.innerHTML = list.map(item => `
+        <button type="button" class="chip-btn" onclick="pickSpecies(this, '${escapeAttr(item.name)}')">${escapeHtml(item.name)}</button>
+      `).join("");
+    }
+
+    function pickSpecies(btn, name) {
+      document.querySelectorAll("#speciesChips .chip-btn").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      document.getElementById("cardSpecies").value = name;
+    }
+
+    function getSpeciesInfo(cat, speciesName) {
+      const list = SPECIES_CATALOG[cat] || [];
+      const match = list.find(s =>
+        s.name.toLowerCase().includes(speciesName.toLowerCase()) ||
+        speciesName.toLowerCase().includes(s.name.split(" ")[0].toLowerCase())
+      );
+      return match || list[0] || {
+        name: speciesName,
+        water: "Controlla regolarmente umidita o acqua.",
+        fert: "Nutrimento e manutenzione periodica.",
+        tip: "Osserva foglie, acqua o comportamento ogni settimana."
+      };
+    }
+
+    function createCardAndOpenPopup() {
+      const cat = document.getElementById("cardCategory").value;
+      const species = document.getElementById("cardSpecies").value.trim();
+      const name = document.getElementById("cardName").value.trim();
+
+      if (!species || !name) {
+        showToast("Inserisci almeno specie e nome della cartella.");
+        return;
+      }
+
+      const info = getSpeciesInfo(cat, species);
+      const newCard = {
+        id: "card_" + Date.now(),
+        category: cat,
+        species,
+        name,
+        photo: tempPhoto || null,
+        ownedSince: document.getElementById("cardOwnedSince").value.trim() || "Da oggi",
+        exposure: document.getElementById("cardExposure").value.trim() || "Non specificata",
+        currentCare: document.getElementById("cardCurrentCare").value.trim() || "Nessuna nota iniziale",
+        careGuide: { water: info.water, fert: info.fert, tip: info.tip },
+        logs: [
+          { date: todayLabel(), title: "Cartella creata", note: "Avviato monitoraggio di " + species + ".", photo: null }
+        ]
+      };
+
+      cards.unshift(newCard);
+      saveUserCards();
+      tempPhoto = null;
+      closeDialog("newCardDialog");
+      renderCards();
+      openFolderFullPage(newCard.id);
+    }
+
+    function openFolderFullPage(cardId) {
+      activeCardId = cardId;
+      const card = cards.find(c => c.id === cardId);
+      if (!card) return;
+
+      const page = document.getElementById("folderFullPage");
+      page.classList.remove("dragging");
+      page.style.transform = "";
+      page.classList.add("open");
+      page.scrollTop = 0;
+
+      const isAquatic = card.category.includes("Acquario");
+      document.getElementById("folderFullTitle").textContent = `${card.name} — ${card.species}`;
+
+      const logsHtml = (card.logs || []).map(l => `
+        <div class="log-card">
+          <strong>${escapeHtml(l.date)} · ${escapeHtml(l.title)}</strong>
+          <div style="margin-top:4px;color:var(--muted);">${escapeHtml(l.note)}</div>
+          ${l.photo ? `<img src="${l.photo}" alt="Foto allegata" />` : ""}
+        </div>
+      `).join("");
+
+      document.getElementById("folderFullBody").innerHTML = `
+        <div class="ai-banner">
+          <div><strong>Categoria:</strong> ${escapeHtml(card.category)} · <strong>Con te da:</strong> ${escapeHtml(card.ownedSince)}</div>
+          <div><strong>Luce / Posizione:</strong> ${escapeHtml(card.exposure)}</div>
+          <div style="margin-top:4px;"><strong>Gestione attuale:</strong> ${escapeHtml(card.currentCare)}</div>
+        </div>
+
+        <div class="popup-grid">
+          <button class="popup-tile" onclick="openSubPopup('care')">
+            <strong>${isAquatic ? "Test & Valori" : "Concime & Cura"}</strong>
+            <span>${isAquatic ? "Salinita, pH, KH, NO3, PO4" : "Foto concime, dose & calendario"}</span>
+          </button>
+          <button class="popup-tile" onclick="openSubPopup('diary')">
+            <strong>Nuova Nota / Foto</strong>
+            <span>Aggiorna e confronta con il diario</span>
+          </button>
+          <button class="popup-tile" style="grid-column:span 2;border-color:var(--primary);" onclick="openSubPopup('disease')">
+            <strong>AI Problematiche & Prodotti Consigliati</strong>
+            <span>Foto + testo libero + diario storico: ti dice qual è la problematica, i prodotti da comprare e aggiorna il diario</span>
+          </button>
+        </div>
+
+        ${(card.fertSchedule && card.fertSchedule.length) ? `
+          <div class="fert-plan-box">
+            <strong>Calendario Concime Segnato (${card.fertSchedule.length} date)</strong>
+            <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;">
+              ${card.fertSchedule.map(d => `<span style="background:#fff;border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:0.76rem;font-weight:700;">${escapeHtml(d.date)} · ${escapeHtml(d.dose)}</span>`).join("")}
+            </div>
+          </div>
+        ` : ""}
+
+        <div>
+          <strong style="font-size:0.9rem;">Diario & Storico (${(card.logs || []).length})</strong>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">${logsHtml}</div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;margin-top:4px;">
+          <button type="button" class="mini-btn" style="color:var(--rose);border-color:#fecdd3;background:#fff1f2;padding:6px 11px;font-size:0.74rem;" onclick="deleteCard('${card.id}')">Elimina cartella</button>
+        </div>
+      `;
+    }
+
+    function closeFolderFullPage() {
+      const page = document.getElementById("folderFullPage");
+      page.classList.remove("dragging");
+      page.classList.remove("open");
+      page.style.transform = "";
+    }
+
+    function initFolderSwipeBack() {
+      const page = document.getElementById("folderFullPage");
+      if (!page) return;
+
+      page.addEventListener("touchstart", e => {
+        if (!page.classList.contains("open") || e.touches.length !== 1) return;
+        swipeStartX = e.touches[0].clientX;
+        swipeStartY = e.touches[0].clientY;
+        swipeCurrentX = 0;
+        isSwipingFolder = false;
+      }, { passive: true });
+
+      page.addEventListener("touchmove", e => {
+        if (swipeStartX === null || !page.classList.contains("open") || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - swipeStartX;
+        const dy = e.touches[0].clientY - swipeStartY;
+
+        if (!isSwipingFolder) {
+          if (dx > 12 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            isSwipingFolder = true;
+            page.classList.add("dragging");
+          } else if (Math.abs(dy) > 14) {
+            swipeStartX = null;
+            return;
+          }
+        }
+
+        if (isSwipingFolder && dx > 0) {
+          swipeCurrentX = dx;
+          page.style.transform = `translateX(${dx}px)`;
+        }
+      }, { passive: true });
+
+      const finishSwipe = () => {
+        if (!isSwipingFolder) {
+          swipeStartX = null;
+          return;
+        }
+        page.classList.remove("dragging");
+        if (swipeCurrentX > 95) {
+          closeFolderFullPage();
+        } else {
+          page.style.transform = "translateX(0)";
+        }
+        swipeStartX = null;
+        swipeStartY = null;
+        swipeCurrentX = 0;
+        isSwipingFolder = false;
+      };
+
+      page.addEventListener("touchend", finishSwipe, { passive: true });
+      page.addEventListener("touchcancel", finishSwipe, { passive: true });
+    }
+
+    async function openSubPopup(mode) {
+      const card = cards.find(c => c.id === activeCardId);
+      if (!card) return;
+      popupPhoto = null;
+
+      const titleEl = document.getElementById("actionPopupTitle");
+      const bodyEl = document.getElementById("actionPopupBody");
+
+      if (mode === "water") {
+        titleEl.textContent = card.category.includes("Acquario") ? "Cambi Acqua & Filtri" : "Piano Irrigazione";
+        bodyEl.innerHTML = `
+          <div class="ai-banner"><strong>Indicazione:</strong> ${escapeHtml(card.careGuide.water)}</div>
+          <div class="field">
+            <label for="subNote">Dettaglio intervento eseguito</label>
+            <input type="text" id="subNote" placeholder="Es. Bagnata a fondo / Cambio acqua 15%" />
+          </div>
+          <button class="btn btn-primary btn-block" onclick="saveSubLog('Irrigazione / Acqua')">Salva nel Diario</button>
+        `;
+      } else if (mode === "care") {
+        const isAq = card.category.includes("Acquario");
+        titleEl.textContent = isAq ? "Test Parametri Acqua" : "AI Concime, Dose & Calendario";
+        if (isAq) {
+          bodyEl.innerHTML = `
+            <div class="ai-banner">
+              <strong>Piano consigliato:</strong> ${escapeHtml(card.careGuide.fert)}<br/>
+              <span style="color:var(--muted);">Suggerimento: ${escapeHtml(card.careGuide.tip)}</span>
+            </div>
+            <div class="field">
+              <label for="subNote">Valori rilevati (es. pH 8.2, KH 8.5, NO3 4)</label>
+              <input type="text" id="subNote" placeholder="Sal 1.025 · pH 8.2 · KH 8.5 · NO3 5" />
+            </div>
+            <button class="btn btn-aqua btn-block" onclick="saveSubLog('Test Acqua')">Registra</button>
+          `;
+        } else {
+          bodyEl.innerHTML = `
+            <div class="cam-frame" style="min-height:165px;">
+              <video id="popVideo" autoplay playsinline muted></video>
+              <img id="popPreview" style="display:none;" alt="Foto concime" />
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" style="flex:1" onclick="snapPopupPhoto()">Scatta Foto Concime</button>
+              <button type="button" class="btn btn-ghost" onclick="document.getElementById('popFileInput').click()">Carica Foto Concime</button>
+              <input type="file" id="popFileInput" accept="image/*" style="display:none" onchange="onPopupFileSelected(event)" />
+            </div>
+
+            <div class="ai-banner">
+              <strong>Domande per calcolare la dose del concime (basate sulle istruzioni in etichetta per la tua pianta):</strong>
+              <div class="grid-2" style="margin-top:8px;">
+                <div class="field" style="margin-bottom:0;">
+                  <label for="fertPotSize">1. Quanto è grande il vaso? (cm / descr.)</label>
+                  <input type="text" id="fertPotSize" placeholder="Es. Ø 22 cm o medio" />
+                </div>
+                <div class="field" style="margin-bottom:0;">
+                  <label for="fertPotLiters">2. Quanti litri ha il vaso? (L)</label>
+                  <input type="number" id="fertPotLiters" min="0.5" max="1000" step="0.5" value="8" placeholder="Es. 8" />
+                </div>
+              </div>
+              <div class="grid-2" style="margin-top:8px;">
+                <div class="field" style="margin-bottom:0;">
+                  <label for="fertLabelDose">3. Dose in etichetta (ml o g per L acqua)</label>
+                  <input type="text" id="fertLabelDose" placeholder="Es. 5 ml/L o 10 ml in 2 L" />
+                </div>
+                <div class="field" style="margin-bottom:0;">
+                  <label for="fertDaysInterval">4. Ogni quanti giorni va dato?</label>
+                  <select id="fertDaysInterval">
+                    <option value="7">Ogni 7 giorni</option>
+                    <option value="10">Ogni 10 giorni</option>
+                    <option value="14" selected>Ogni 14 giorni</option>
+                    <option value="21">Ogni 21 giorni</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field" style="margin-top:8px;margin-bottom:0;">
+                <label for="fertLabelNotes">5. Note aggiuntive / istruzioni lette sul concime o pianta</label>
+                <input type="text" id="fertLabelNotes" placeholder="Es. Concime liquido piante verdi, diluire nell'acqua di irrigazione..." />
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-aqua btn-block" onclick="calculateFertilizerDoseAndCalendar()">Calcola Dose dal Concime & Crea Calendario</button>
+            <div class="fert-plan-box" id="fertCalculatedBox" style="display:none;"></div>
+
+            <div class="field" style="margin-bottom:0;">
+              <label for="subNote">Nota aggiuntiva per il diario (opzionale)</label>
+              <input type="text" id="subNote" placeholder="Es. Concime applicato o data segnata a calendario" />
+            </div>
+            <button type="button" class="btn btn-primary btn-block" onclick="saveSubLog('Concimazione & Calendario')">Salva Nota nel Diario</button>
+          `;
+          document.getElementById("actionPopupDialog").showModal();
+          await startCamera("popVideo", "popup");
+          return;
+        }
+      } else if (mode === "disease") {
+        titleEl.textContent = "AI Problematiche & Prodotti Consigliati";
+        bodyEl.innerHTML = `
+          <div class="cam-frame">
+            <video id="popVideo" autoplay playsinline muted></video>
+            <img id="popPreview" style="display:none;" alt="Foto problematica" />
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" style="flex:1" onclick="snapPopupPhoto()">Scatta Foto</button>
+            <button type="button" class="btn btn-ghost" onclick="document.getElementById('popFileInput').click()">Carica Foto</button>
+            <input type="file" id="popFileInput" accept="image/*" style="display:none" onchange="onPopupFileSelected(event)" />
+          </div>
+          <div class="field">
+            <label for="freeProblemPrompt">Descrivi quello che noti (sintomi, foglie, macchie, acqua, parassiti...)</label>
+            <textarea id="freeProblemPrompt" rows="3" placeholder="Scrivi liberamente qui cosa sta succedendo..."></textarea>
+          </div>
+          <button type="button" class="btn btn-aqua btn-block" onclick="runProblemAiAndUpdateDiary()">Analizza problematica & prodotti e aggiorna il diario</button>
+          <div class="plant-ai-box" id="plantAiResultBox" style="display:none;"></div>
+        `;
+        document.getElementById("actionPopupDialog").showModal();
+        await startCamera("popVideo", "popup");
+        return;
+      } else {
+        titleEl.textContent = "Nuova Nota / Foto Diario & Confronto";
+        bodyEl.innerHTML = `
+          <div class="cam-frame">
+            <video id="popVideo" autoplay playsinline muted></video>
+            <img id="popPreview" style="display:none;" alt="Foto diario" />
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" style="flex:1" onclick="snapPopupPhoto()">Scatta Foto</button>
+            <button type="button" class="btn btn-ghost" onclick="document.getElementById('popFileInput').click()">Carica Foto</button>
+            <input type="file" id="popFileInput" accept="image/*" style="display:none" onchange="onPopupFileSelected(event)" />
+          </div>
+          <div class="field">
+            <label for="subNote">Nuove informazioni di oggi (rivedendo il diario storico, ti dico se migliora o peggiora)</label>
+            <textarea id="subNote" rows="3" placeholder="Es. Oggi le foglie nuove sono più verdi e turgide, oppure macchie gialle più estese..."></textarea>
+          </div>
+          <button type="button" class="btn btn-aqua btn-block" onclick="evaluateProgressFromDiaryAndSave()">Confronta con il Diario Storico & Salva</button>
+          <div class="plant-ai-box" id="diaryTrendBox" style="display:none;"></div>
+        `;
+        document.getElementById("actionPopupDialog").showModal();
+        await startCamera("popVideo", "popup");
+        return;
+      }
+
+      document.getElementById("actionPopupDialog").showModal();
+    }
+
+    function diagnoseProblemAndProducts(imageDataUrl, freeText, card) {
+      const text = (freeText || "").trim();
+      const lower = text.toLowerCase();
+      const isAquatic = (card.category || "").includes("Acquario");
+      const pastLogs = (card.logs || []).slice(0, 5);
+      const historyContext = pastLogs.length
+        ? "Rivedendo le pagine precedenti del diario (" + pastLogs.map(l => `${l.date}: ${l.note}`).join(" | ") + "), "
+        : "Dal diario storico iniziale, ";
+      let photoTone = "";
+
+      if (imageDataUrl && imageDataUrl.startsWith("data:image")) {
+        const img = new Image();
+        img.src = imageDataUrl;
+        if (img.complete && img.naturalWidth > 0) {
+          const c = document.createElement("canvas");
+          c.width = 24;
+          c.height = 24;
+          const ctx = c.getContext("2d");
+          ctx.drawImage(img, 0, 0, 24, 24);
+          const data = ctx.getImageData(0, 0, 24, 24).data;
+          let r = 0, g = 0, b = 0, n = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            r += data[i]; g += data[i + 1]; b += data[i + 2]; n++;
+          }
+          if (n > 0) {
+            r = Math.round(r / n); g = Math.round(g / n); b = Math.round(b / n);
+            if (r > g + 16 && g > b + 10) photoTone = "toni giallastri/ambrati o stressati nella foto";
+            else if (g > r + 14 && g > b + 10) photoTone = "prevalenza di toni verdi/algali nella foto";
+            else photoTone = "foto analizzata";
+          }
+        }
+      }
+
+      let problem = "";
+      let products = "";
+      let action = "";
+
+      if (isAquatic) {
+        if (lower.includes("alg") || lower.includes("verd") || lower.includes("diatome") || lower.includes("ciano")) {
+          problem = "Possibile proliferazione algale legata a luce eccessiva, fotoperiodo lungo o squilibrio di nutrienti/circolazione.";
+          products = "Test acqua a reagente (NO3, PO4, KH), carbone attivo o resine anti-fosfati (GFO/adsorbitori) e spugne/raschietto dedicato ai vetri.";
+          action = "Riduci leggermente le ore di luce, fai un cambio parziale e verifica i valori prima di dosare prodotti.";
+        } else if (lower.includes("punt") || lower.includes("macchi") || lower.includes("pinna") || lower.includes("corall") || lower.includes("chius")) {
+          problem = "Possibile stress idrico, sbalzo di temperatura/salinità o irritazione locale su pesci/coralli.";
+          products = "Test multiparametro (pH, KH, NO3, NO2, NH3/NH4, salinità), integratori/oligoelementi o mangime/alimento mirato di qualità.";
+          action = "Controlla subito i valori dell'acqua e osserva comportamento e respirazione degli ospiti.";
+        } else {
+          problem = "Possibile lieve squilibrio dei valori dell'acqua o accumulo organico nel filtro/fondo.";
+          products = "Kit test acqua affidabile, biocondizionatore/batteri filtranti o materiali filtranti meccanici/biologici di ricambio.";
+          action = "Esegui i test base dell'acqua e valuta un cambio parziale mirato.";
+        }
+      } else {
+        if (lower.includes("giall") || lower.includes("moll") || lower.includes("marci") || lower.includes("fradici") || lower.includes("tropp") || lower.includes("ristagn")) {
+          problem = "Probabile eccesso d'acqua o scarso drenaggio con possibile sofferenza radicale.";
+          products = "Substrato drenante (perlite, pomice o argilla espansa per il fondo), terriccio areato nuovo o stimolatore radicale delicato.";
+          action = "Controlla che il vaso non abbia acqua stagnante nel sottovaso e bagna solo quando il substrato asciuga.";
+        } else if (lower.includes("secc") || lower.includes("punt") || lower.includes("bruci") || lower.includes("accartocc")) {
+          problem = "Probabile aria troppo secca, annaffiatura insufficiente o troppa luce diretta/correnti d'aria.";
+          products = "Nebulizzatore per acqua non calcarea, igrometro ambientale o fertilizzante bilanciato leggero (solo se la pianta è in ripresa).";
+          action = "Sposta leggermente al riparo da getti d'aria o sole diretto troppo forte e regola l'umidità.";
+        } else if (lower.includes("afid") || lower.includes("coccinigl") || lower.includes("ragnet") || lower.includes("parassit") || lower.includes("ragnatel") || lower.includes("puntin") || lower.includes("fung") || lower.includes("oidi") || lower.includes("muff")) {
+          problem = "Probabile attacco di parassiti (afidi, cocciniglia, acari) o fungo superficiale sulle foglie.";
+          products = "Sapone molle potassico, olio di neem o prodotto specifico anti-parassitario/fungicida per piante ornamentali (da usare secondo etichetta).";
+          action = "Isola temporaneamente la pianta dalle altre, ispeziona la pagina inferiore delle foglie e tratta all'ombra.";
+        } else {
+          problem = "Possibile stress ambientale o carenza nutrizionale/idrica da verificare.";
+          products = "Fertilizzante liquido bilanciato per la specifica categoria, substrato drenante o prodotto mirato dopo aver confermato il sintomo.";
+          action = "Osserva fusto, foglie nuove e vecchie e tieni monitorata l'evoluzione nei prossimi giorni.";
+        }
+      }
+
+      const photoPrefix = imageDataUrl ? `Foto allegata (${photoTone || "ricevuta"}). ` : "Nessuna foto allegata (analisi da testo). ";
+      const textPrefix = text ? `Hai scritto: "${text}". ` : "";
+
+      const summary = `${historyContext}${photoPrefix}${textPrefix}Problematica probabile: ${problem} Prodotti da valutare/comprare: ${products} Azione consigliata: ${action}`;
+      return { problem, products, action, summary };
+    }
+
+    function snapPopupPhoto() {
+      const video = document.getElementById("popVideo");
+      const shot = captureFromVideo(video);
+      if (!shot) {
+        showToast("Fotocamera non attiva: usa 'Carica Foto'.");
+        return;
+      }
+      popupPhoto = shot;
+      if (popupStreamRef) { popupStreamRef.getTracks().forEach(t => t.stop()); popupStreamRef = null; }
+      video.style.display = "none";
+      const prev = document.getElementById("popPreview");
+      prev.src = shot;
+      prev.style.display = "block";
+    }
+
+    function onPopupFileSelected(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        popupPhoto = ev.target.result;
+        if (popupStreamRef) { popupStreamRef.getTracks().forEach(t => t.stop()); popupStreamRef = null; }
+        document.getElementById("popVideo").style.display = "none";
+        const prev = document.getElementById("popPreview");
+        prev.src = popupPhoto;
+        prev.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function runProblemAiAndUpdateDiary() {
+      const card = cards.find(c => c.id === activeCardId);
+      if (!card) return;
+      const freeText = (document.getElementById("freeProblemPrompt")?.value || "").trim();
+      const hasPhoto = Boolean(popupPhoto);
+
+      if (!freeText && !hasPhoto) {
+        showToast("Carica/scatta una foto o scrivi cosa hai notato.");
+        return;
+      }
+
+      const diag = diagnoseProblemAndProducts(popupPhoto, freeText, card);
+      const box = document.getElementById("plantAiResultBox");
+      if (box) {
+        box.style.display = "block";
+        box.innerHTML = `
+          <div><strong>Problematica probabile:</strong> ${escapeHtml(diag.problem)}</div>
+          <div style="margin-top:6px;"><strong>Prodotti da comprare / valutare:</strong> ${escapeHtml(diag.products)}</div>
+          <div style="margin-top:6px;"><strong>Cosa fare:</strong> ${escapeHtml(diag.action)}</div>
+          <div style="margin-top:6px;color:var(--primary-dark);font-weight:700;">Diario aggiornato in automatico.</div>
+        `;
+      }
+
+      card.logs = card.logs || [];
+      card.logs.unshift({
+        date: todayLabel(),
+        title: "AI Problematica & Prodotti",
+        note: diag.summary,
+        photo: popupPhoto || null
+      });
+
+      popupPhoto = null;
+      saveUserCards();
+      showToast("Problematica e prodotti salvati nel diario.");
+    }
+
+    let lastCalculatedDoseText = "";
+    let lastCalculatedIntervalDays = 14;
+
+    function parseLabelMlPerLiter(rawLabel) {
+      const s = (rawLabel || "").toLowerCase().replace(",", ".");
+      const match = s.match(/(\d+(?:\.\d+)?)\s*(ml|g)/);
+      if (!match) return 3;
+      const val = parseFloat(match[1]);
+      const unit = match[2];
+      // If user wrote e.g. "10 ml in 2 l", divide by liters if mentioned
+      const literMatch = s.match(/in\s*(\d+(?:\.\d+)?)\s*l/);
+      if (literMatch) {
+        const lVal = parseFloat(literMatch[1]);
+        if (lVal > 0) return Number((val / lVal).toFixed(2));
+      }
+      return unit === "g" ? val : val;
+    }
+
+    function calculateFertilizerDoseAndCalendar() {
+      const card = cards.find(c => c.id === activeCardId);
+      if (!card) return;
+
+      const potSize = (document.getElementById("fertPotSize")?.value || "").trim() || "non indicato";
+      const potLiters = Math.max(0.5, parseFloat(document.getElementById("fertPotLiters")?.value || "8") || 8);
+      const labelDoseRaw = (document.getElementById("fertLabelDose")?.value || "").trim();
+      const intervalDays = Math.max(1, parseInt(document.getElementById("fertDaysInterval")?.value || "14", 10) || 14);
+      const labelNotes = (document.getElementById("fertLabelNotes")?.value || "").trim();
+      const hasPhoto = Boolean(popupPhoto);
+
+      const perLiter = parseLabelMlPerLiter(labelDoseRaw);
+      // Irrigation water volume roughly 20-25% of pot volume, scaled by pot size
+      const waterNeededLiters = Math.max(0.5, Number((potLiters * 0.25).toFixed(1)));
+      const doseAmount = Number((perLiter * waterNeededLiters).toFixed(1));
+      const unitLabel = labelDoseRaw.toLowerCase().includes(" g") ? "g" : "ml";
+      const doseSummary = `${doseAmount} ${unitLabel} in ${waterNeededLiters} L d'acqua (vaso ${potLiters} L · ${potSize})`;
+
+      lastCalculatedDoseText = doseSummary;
+      lastCalculatedIntervalDays = intervalDays;
+
+      const box = document.getElementById("fertCalculatedBox");
+      if (box) {
+        box.style.display = "block";
+        box.innerHTML = `
+          <div><strong>${hasPhoto ? "Foto concime allegata · " : ""}Dose calcolata per ${escapeHtml(card.species)}:</strong> ${escapeHtml(doseSummary)}</div>
+          <div style="margin-top:4px;color:var(--muted);">Basata su istruzioni etichetta (${escapeHtml(labelDoseRaw || "media standard ~" + perLiter + " " + unitLabel + "/L")}), vaso da <strong>${potLiters} L</strong> (${escapeHtml(potSize)}) e cadenza ogni <strong>${intervalDays} giorni</strong>.${labelNotes ? " Note: " + escapeHtml(labelNotes) : ""}</div>
+          <div style="margin-top:10px;"><strong>Calendario Concime (tocca i giorni per segnare le date):</strong></div>
+          <div class="cal-strip" id="fertCalendarGrid"></div>
+        `;
+        renderFertilizerCalendarStrip(card, doseSummary, intervalDays);
+      }
+
+      card.fertSchedule = card.fertSchedule || [];
+      const nextDateStr = addDaysToToday(intervalDays);
+      if (!card.fertSchedule.some(item => item.date === nextDateStr)) {
+        card.fertSchedule.push({ date: nextDateStr, dose: doseSummary, done: false });
+      }
+      card.logs = card.logs || [];
+      card.logs.unshift({
+        date: todayLabel(),
+        title: "Piano Concime & Dose AI",
+        note: `Dose calcolata: ${doseSummary}. Prossima concimazione suggerita: ${nextDateStr} (ogni ${intervalDays} gg).`,
+        photo: popupPhoto || null
+      });
+      saveUserCards();
+      showToast("Dose calcolata e calendario aggiornato.");
+    }
+
+    function addDaysToToday(daysToAdd) {
+      const d = new Date();
+      d.setDate(d.getDate() + Number(daysToAdd || 0));
+      return d.toLocaleDateString("it-IT");
+    }
+
+    function renderFertilizerCalendarStrip(card, doseSummary, intervalDays) {
+      const grid = document.getElementById("fertCalendarGrid");
+      if (!grid) return;
+      card.fertSchedule = card.fertSchedule || [];
+      const buttons = [];
+
+      for (let i = 0; i < 28; i++) {
+        const d = new Date();
+        d.setDate(d.getDate() + i);
+        const label = d.toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit" });
+        const fullDate = d.toLocaleDateString("it-IT");
+        const isRecommended = (i % intervalDays === 0);
+        const savedEntry = card.fertSchedule.find(x => x.date === fullDate);
+        const cls = savedEntry ? (savedEntry.done ? "cal-day-btn done" : "cal-day-btn scheduled") : "cal-day-btn";
+        const markText = savedEntry ? (savedEntry.done ? "✓" : "●") : (isRecommended ? "★" : "");
+        buttons.push(`
+          <button type="button" class="${cls}" onclick="toggleFertilizerCalendarDate('${fullDate}', '${escapeAttr(doseSummary)}', ${intervalDays})">
+            <div>${label}</div>
+            <div>${markText}</div>
+          </button>
+        `);
+      }
+      grid.innerHTML = buttons.join("");
+    }
+
+    function toggleFertilizerCalendarDate(fullDate, doseSummary, intervalDays) {
+      const card = cards.find(c => c.id === activeCardId);
+      if (!card) return;
+      card.fertSchedule = card.fertSchedule || [];
+      const idx = card.fertSchedule.findIndex(x => x.date === fullDate);
+
+      if (idx === -1) {
+        card.fertSchedule.push({ date: fullDate, dose: doseSummary, done: false });
+        showToast("Data " + fullDate + " segnata in calendario.");
+      } else if (!card.fertSchedule[idx].done) {
+        card.fertSchedule[idx].done = true;
+        showToast("Concime del " + fullDate + " segnato come fatto.");
+      } else {
+        card.fertSchedule.splice(idx, 1);
+        showToast("Data " + fullDate + " rimossa dal calendario.");
+      }
+
+      saveUserCards();
+      renderFertilizerCalendarStrip(card, doseSummary, intervalDays);
+    }
+
+    function evaluateProgressFromDiaryAndSave() {
+      const card = cards.find(c => c.id === activeCardId);
+      if (!card) return;
+      const newNote = (document.getElementById("subNote")?.value || "").trim();
+      if (!newNote && !popupPhoto) {
+        showToast("Scrivi nuove informazioni o allega una foto.");
+        return;
+      }
+
+      const history = card.logs || [];
+      const previousNotes = history.slice(0, 5).map(l => `${l.date} (${l.title}): ${l.note}`).join(" | ");
+      const lowerNew = newNote.toLowerCase();
+
+      const worseningWords = ["peggior", "giall", "marci", "moll", "secc", "cadut", "macchi", "parassit", "afid", "coccinigl", "muff", "alg", "stress", "soffer", "mosci"];
+      const improvingWords = ["miglior", "ripres", "nuov", "germogl", "verde", "sano", "sana", "turgid", "cresci", "meglio", "pulit", "attivo", "aperto"];
+
+      const hasWorse = worseningWords.some(w => lowerNew.includes(w));
+      const hasBetter = improvingWords.some(w => lowerNew.includes(w));
+
+      let verdict = "";
+      let suggestion = "";
+
+      if (hasWorse && !hasBetter) {
+        verdict = "Sta peggiorando";
+        suggestion = "Rileggendo le pagine vecchie del diario, rispetto agli aggiornamenti precedenti emergono segnali di peggioramento (" + newNote + "). Controlla subito acqua/umidità, luce e possibili ristagni o parassiti prima di aggiungere altro concime.";
+      } else if (hasBetter && !hasWorse) {
+        verdict = "Sta migliorando";
+        suggestion = "Confrontando con le pagine vecchie del diario, vedo segnali positivi rispetto a prima (" + newNote + "). Mantieni la routine attuale senza stravolgerla.";
+      } else if (hasBetter && hasWorse) {
+        verdict = "Andamento misto da monitorare";
+        suggestion = "Rivedendo il diario storico ci sono sia segnali positivi sia aspetti critici (" + newNote + "). Osserva ancora per 2-3 giorni e annota come evolve.";
+      } else {
+        verdict = "Aggiornamento registrato rispetto allo storico";
+        suggestion = "Ho rivisto le note precedenti del diario (" + (previousNotes ? "storico presente" : "primo aggiornamento") + ") e ho registrato quanto hai scritto oggi: continua a monitorare foglie/acqua e segnala eventuali variazioni.";
+      }
+
+      const fullNote = `[${verdict}] ${newNote || "Foto aggiornata"} — ${suggestion}`;
+
+      card.logs = card.logs || [];
+      card.logs.unshift({
+        date: todayLabel(),
+        title: "Diario AI: " + verdict,
+        note: fullNote,
+        photo: popupPhoto || null
+      });
+
+      const box = document.getElementById("diaryTrendBox");
+      if (box) {
+        box.style.display = "block";
+        box.innerHTML = `<strong>Valutazione sul diario storico: ${escapeHtml(verdict)}</strong><br/>${escapeHtml(suggestion)}<br/><span style="color:var(--primary-dark);font-weight:700;">Aggiornamento salvato nel diario.</span>`;
+      }
+
+      popupPhoto = null;
+      saveUserCards();
+      showToast("Confronto storico salvato nel diario.");
+    }
+
+    function saveSubLog(title) {
+      const card = cards.find(c => c.id === activeCardId);
+      if (!card) return;
+      const noteInput = document.getElementById("subNote");
+      let text = noteInput ? noteInput.value.trim() : "";
+
+      if (!text) text = title + " registrata.";
+
+      card.logs = card.logs || [];
+      card.logs.unshift({
+        date: todayLabel(),
+        title,
+        note: text,
+        photo: popupPhoto || null
+      });
+
+      popupPhoto = null;
+      saveUserCards();
+      closeActionPopup();
+      openFolderFullPage(card.id);
+      showToast("Salvato nella cartella.");
+    }
+
+    function closeActionPopup() {
+      if (popupStreamRef) { popupStreamRef.getTracks().forEach(t => t.stop()); popupStreamRef = null; }
+      closeDialog("actionPopupDialog");
+    }
+
+    function deleteCard(id) {
+      cards = cards.filter(c => c.id !== id);
+      saveUserCards();
+      closeFolderFullPage();
+      renderCards();
+      showToast("Cartella eliminata.");
+    }
+
+    function exportBackup() {
+      if (!currentUser) return;
+      const blob = new Blob([JSON.stringify(cards, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "ecohome-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup salvato.");
+    }
+
+    function closeDialog(id) {
+      const dlg = document.getElementById(id);
+      if (dlg && dlg.open) dlg.close();
+    }
+
+    function todayLabel() {
+      return new Date().toLocaleDateString("it-IT");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str || "").replace(/'/g, "\'");
+    }
+
+    initFolderSwipeBack();
+    restoreSessionIfRemembered();
+  </script>
+</body>
+</html>
