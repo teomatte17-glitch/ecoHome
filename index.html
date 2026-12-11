@@ -875,7 +875,7 @@
     const SESSION_KEY = "ecohome_session_v3";
     const DATA_PREFIX = "ecohome_cards_v3_";
 async function analizzaConIA({ text, category, imageDataUrl, fallbackProblem, fallbackProducts, fallbackAction, fallbackSummary }) {
-  const API_KEY = "AQ.Ab8RN6IKdc_K8cZtyIP4tOsf5CtiWDfZaHp-Zgp-WEE-mhQtcA";
+  const API_KEY = localStorage.getItem("GEMINI_API_KEY") || "";
 
   const prompt = `Sei un esperto di cura piante, acquari e marimo. Rispondi SOLO in JSON valido con questi campi esatti:
 {
