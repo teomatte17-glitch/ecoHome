@@ -874,7 +874,74 @@
   <script>
     const SESSION_KEY = "ecohome_session_v3";
     const DATA_PREFIX = "ecohome_cards_v3_";
+async function analizzaConIA({ text, category, imageDataUrl, fallbackProblem, fallbackProducts, fallbackAction, fallbackSummary }) {
+  const API_KEY = "AQ.Ab8RN6IKdc_K8cZtyIP4tOsf5CtiWDfZaHp-Zgp-WEE-mhQtcA";
 
+  const prompt = `Sei un esperto di cura piante, acquari e marimo. Rispondi SOLO in JSON valido con questi campi esatti:
+{
+  "problem": "stringa sintetica del problema probabile",
+  "products": "stringa con prodotti consigliati o cosa valutare",
+  "action": "stringa con azione pratica immediata",
+  "domande": ["domanda 1", "domanda 2", "domanda 3"]
+}
+Categoria: ${category || "non specificata"}
+Descrizione utente: ${text || "nessuna descrizione"}`;
+
+  const parts = [{ text: prompt }];
+
+  if (imageDataUrl && imageDataUrl.startsWith("data:image/")) {
+    const [meta, base64Data] = imageDataUrl.split(",");
+    const mimeType = meta.match(/data:(.*);base64/)?.[1] || "image/jpeg";
+    parts.push({
+      inlineData: {
+        mimeType,
+        data: base64Data
+      }
+    });
+  }
+
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: {
+            responseMimeType: "application/json"
+          }
+        })
+      }
+    );
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+    const parsed = JSON.parse(rawText);
+
+    const problem = parsed.problem || fallbackProblem;
+    const products = parsed.products || fallbackProducts;
+    const action = parsed.action || fallbackAction;
+    const domande = Array.isArray(parsed.domande) ? parsed.domande : [];
+
+    let summary = parsed.summary || fallbackSummary;
+    if (domande.length > 0) {
+      summary = `${summary}\n\nDomande di approfondimento:\n- ${domande.join("\n- ")}`;
+    }
+
+    return { problem, products, action, summary };
+  } catch (err) {
+    console.error("Errore chiamata IA:", err);
+    return {
+      problem: fallbackProblem,
+      products: fallbackProducts,
+      action: fallbackAction,
+      summary: fallbackSummary
+    };
+  }
+}
+    
     const SPECIES_CATALOG = {
       "Pianta": [
         { name: "Monstera deliciosa", water: "Ogni 7-9 giorni quando i primi 3 cm di terriccio sono asciutti.", fert: "Concime piante verdi ogni 20 giorni in primavera/estate.", tip: "Pulisci le foglie con un panno umido e sostieni i fusti con tutore." },
@@ -1634,7 +1701,7 @@
       document.getElementById("actionPopupDialog").showModal();
     }
 
-    function diagnoseProblemAndProducts(imageDataUrl, freeText, card) {
+   async function diagnoseProblemAndProducts(imageDataUrl, freeText, card) {
       const text = (freeText || "").trim();
       const lower = text.toLowerCase();
       const isAquatic = (card.category || "").includes("Acquario");
@@ -1729,6 +1796,19 @@
     } else if (Array.isArray(esitoV2.domande) && esitoV2.domande.length > 0) {
       summary = `${summary}\n\nDomande di approfondimento:\n- ${esitoV2.domande.join("\n- ")}`;
     }
+ const aiResult = await analizzaConIA({
+    text: text,
+    category: category,
+    imageDataUrl: imageDataUrl,
+    fallbackProblem: problem,
+    fallbackProducts: products,
+    fallbackAction: action,
+    fallbackSummary: summary
+  });
+  problem = aiResult.problem;
+  products = aiResult.products;
+  action = aiResult.action;
+  summary = aiResult.summary;
   }
 }
       return { problem, products, action, summary };
